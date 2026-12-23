@@ -321,3 +321,16 @@ body.quarto-dark .stepviz .sv-btn-primary { background: var(--sv-ink); color: va
 .sv-vpr .sv-vpr-typed.sv-vpr-used { fill-opacity: 0.55; }
 .sv-vpr-legend { font: 600 10px system-ui, sans-serif; fill: var(--sv-ink); }
 .sv-vpr-legend-note { font-weight: 400; fill: var(--sv-muted); }
+
+/* Graphs with many nodes ("nodeRadius" under 13) */
+.sv-small-nodes .sv-node text { font-size: 9px; }
+.sv-small-nodes .sv-badge text { font-size: 8px; }
+.sv-small-nodes .sv-route-solid { stroke-width: 3.5; }
+
+/* Sequence alignment result */
+.sv-alignment { font: 600 15px/1.35 ui-monospace, monospace; letter-spacing: 0.12em; background: var(--sv-card);
+  border-radius: 6px; padding: 8px 10px; margin: 4px 0; white-space: pre; overflow-x: auto; }
+
+/* "style": "halo": a wide translucent glow behind other routes (e.g. congested links) */
+.sv-route-halo { stroke-width: 12; opacity: 0.3; stroke-linecap: round; }
+.sv-small-nodes .sv-route-halo { stroke-width: 10; }

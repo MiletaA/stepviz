@@ -24,7 +24,7 @@ local function add_dependencies()
       "stepviz.js", "matrix.js", "fpga.js", "vpr.js", "export.js", "vendor/html-to-image.js",
       "generators/pathfinder.js", "generators/dijkstra.js", "generators/matrix-algorithms.js",
       "generators/graph-search.js", "generators/arrays.js", "generators/fpgaroute.js",
-      "generators/vpr-run.js",
+      "generators/vpr-run.js", "generators/alignment.js", "generators/fattree.js",
     },
     stylesheets = { "stepviz.css" },
     -- loaded on demand by export.js, from the folder export.js is served from

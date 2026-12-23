@@ -10,7 +10,8 @@ keys; on a revealjs slide every click is one step; in Beamer every step becomes 
 - **Generators** run the algorithm and make the steps, so the numbers are always right:
   PathFinder (negotiated congestion), an FPGA router on a channel grid, Dijkstra, BFS, DFS, A\*,
   Bellman–Ford, Floyd–Warshall, edit distance, matrix multiplication, bubble / insertion /
-  selection / quick sort, binary search, and **VPR runs** (routing per iteration, setup and
+  selection / quick sort, binary search, sequence alignment (Needleman–Wunsch, Smith–Waterman),
+  fat-tree routing (ECMP vs. load-aware), and **VPR runs** (routing per iteration, setup and
   hold critical paths, block types).
 - **Hand-written figures** for anything else: graphs, matrices, arrays, FPGA timing paths.
 - **Everything is editable**: press **✎ Edit** under a figure and click any text, change the layout
@@ -31,6 +32,8 @@ keys; on a revealjs slide every click is one step; in Beamer every step becomes 
 | **VPR routing per iteration**: congestion heat map, nets on their tracks, convergence chart | **Graph + matrix** kept in sync, pseudocode highlighted |
 | ![Edit distance kitten to sitting: DP table with the edit path](images/edit-distance.png) | ![Quicksort as bars with the partition, pivot and swaps](images/quicksort.png) |
 | **Dynamic programming** tables with dependency arrows | **Arrays and sorting** as animated bars |
+| ![Needleman–Wunsch alignment of GATTACA and GCATGCU with the traceback and the aligned sequences](images/alignment.png) | ![A 4-ary fat tree with eight flows routed by ECMP; congested link directions glow red](images/fattree.png) |
+| **Sequence alignment**: Needleman–Wunsch and Smith–Waterman | **Fat-tree routing**: ECMP hashing vs. load-aware paths |
 
 ![Edit mode: click any text in a figure to change it](images/edit-mode.png)
 

@@ -109,6 +109,31 @@ test("binary search, edit distance, matrix multiplication and Floyd-Warshall", (
   same(D.map(r => r.map(v => v === "∞" ? Infinity : v)), best);
 });
 
+test("sequence alignment matches the textbook examples", () => {
+  const nw = generators.alignment(example("alignment-global.json"));
+  assert.equal(nw.steps.at(-1).heading, "Alignment score 0");
+  const sw = generators.alignment(example("alignment-local.json"));
+  assert.equal(sw.steps.at(-1).heading, "Best local alignment: score 13");   // Wikipedia's Smith-Waterman example
+  assert.match(sw.steps.at(-1).panel[1], /GTT-AC\n[| ]+\nGTTGAC/);
+  const rows = generators.alignment({...example("alignment-global.json"), step: "row"});
+  assert.equal(rows.steps.length, 1 + 7 + 1);
+});
+
+test("fat tree: every flow has (k/2)^2 paths across pods and load-aware routing removes the collisions", () => {
+  const d = generators.fattree(example("fattree.json"));
+  assert.equal(Object.keys(d.graph.nodes).length, 4 + 8 + 8 + 16);
+  assert.equal(d.graph.edges.length, 48);
+  const results = d.steps.filter(s => /result/.test(s.heading)).map(s => strip(s.panel[0]));
+  assert.match(results[0], /^7 link directions carry more than one flow/);
+  assert.match(results[1], /^Every link direction carries at most one flow/);
+  for (const s of d.steps) for (const r of s.routes || []) {
+    for (let i = 1; i < r.path.length; i++) {
+      const [u, v] = [r.path[i - 1], r.path[i]];
+      assert.ok(d.graph.edges.some(([a, b]) => (a === u && b === v) || (a === v && b === u)), `${u}-${v} is a link`);
+    }
+  }
+});
+
 test("FPGA router converges to a legal routing", () => {
   const d = generators.fpgaroute(example("fpga-route.json"));
   same(d.iterations.map(it => it.over.length), [8, 3, 0]);

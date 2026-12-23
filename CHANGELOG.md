@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New generators: `alignment` (Needleman–Wunsch global and Smith–Waterman local sequence
+  alignment, cell or row steps, configurable scores) and `fattree` (k-ary fat tree, ECMP vs.
+  load-aware routing over equal-cost paths, full-duplex link load).
+- Graphs can set their canvas size (`width`, `height`) and `nodeRadius` for many nodes.
+
 ## 0.1.0 (2026-12-24)
 
 First release.

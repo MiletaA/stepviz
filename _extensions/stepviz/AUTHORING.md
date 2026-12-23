@@ -38,6 +38,8 @@ to be right.
 | `matmul` | `A`, `B` (2-D number arrays) | Row × column for each output cell |
 | `fpgaroute` | `grid` (N for an N×N CLB array), `tracks` (W per channel), `nets` `[{name, source: [x, y], sink: [x, y], color}]`, `pathfinder: {pbase_start, pbase_step, h_step, max_iterations, detail}` | PathFinder on an island-style FPGA: channels, switch boxes, the search per net, congestion halos |
 | `vpr` | made by `vpr-import.mjs` from a VPR run (see below) | A real routing run: channel congestion per iteration, followed nets on their tracks, VPR's own numbers and convergence chart |
+| `alignment` | `a`, `b` (sequences), `mode`: `global` (Needleman–Wunsch) or `local` (Smith–Waterman), `scores` `{match, mismatch, gap}`, `step`: `cell` or `row` | Sequence alignment: the score table with arrows, then the traceback and the aligned sequences |
+| `fattree` | `k` (even, 2–8), `routing`: `ecmp`, `balanced` or `both`, `flows` `[["H0", "H9"], ...]` or `{"random": 8, "seed": 2}` | A k-ary fat tree: equal-cost paths per flow, ECMP hashing vs. load-aware routing, link directions carrying more than one flow |
 | `bfs` | `nodes`, `edges` `[a, b]`, `directed`, `source`, optional `target` | Breadth-first search, levels, BFS tree |
 | `dfs` | `nodes`, `edges`, `directed`, `source` | Depth-first search, discovery/finish times, cycle edges |
 | `astar` | `nodes`, `edges` `[a, b, w]`, `source`, `target`, optional `h` `{node: estimate}` or `heuristic_scale` | A* with $f = g + h$ (default $h$ = straight-line distance from the node positions) |
@@ -71,9 +73,9 @@ Every generator also accepts `title`, `header` (list of always-visible formula s
 }
 ```
 
-- `nodes`: `x` / `y` are grid positions (any units; the drawing is scaled to fit). `label` is optional, `S_1` draws S with subscript 1.
+- `nodes`: `x` / `y` are grid positions (any units; the drawing is scaled to fit). For big graphs add `"width"`, `"height"` (canvas size, default 480 × 380) and `"nodeRadius"` (default 17) to `graph`. `label` is optional, `S_1` draws S with subscript 1.
 - `edges`: `[from, to]` or `[from, to, label]`; the label is drawn as `(label)`.
-- `routes` are drawn on top of the edges. `style`: `solid` (thick, animated drawing) or `dashed` (thin, for candidates or edges being examined).
+- `routes` are drawn on top of the edges. `style`: `solid` (thick, animated drawing), `dashed` (thin, for candidates or edges being examined) or `halo` (a wide translucent glow, e.g. for congested links; list it first so it sits behind).
   New solid routes animate; routes that were already there in the previous step stay still.
 - Node `state`: `current` (orange), `visited` (green), `active` (bold outline), `congested` (pulsing red), `target` (red outline). `badge`: a short text in a bubble.
 - Everything in a step applies to **that step only**: repeat routes and node states you want to keep.

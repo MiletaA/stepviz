@@ -1,0 +1,11 @@
+{
+  "generator": "alignment",
+  "mode": "local",
+  "a": "TGTTACGG",
+  "b": "GGTTGACTA",
+  "scores": {
+    "match": 3,
+    "mismatch": -3,
+    "gap": -2
+  }
+}

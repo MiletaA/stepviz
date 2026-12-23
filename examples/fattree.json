@@ -1,0 +1,9 @@
+{
+  "generator": "fattree",
+  "k": 4,
+  "routing": "both",
+  "flows": {
+    "random": 8,
+    "seed": 2
+  }
+}

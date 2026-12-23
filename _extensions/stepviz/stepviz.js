@@ -280,7 +280,12 @@
       const nodes = Object.values(this.data.graph.nodes);
       const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-      const W = 480, H = 380, pad = 45;
+      // A graph can ask for a bigger canvas and smaller nodes: "graph": {"width": 760, "nodeRadius": 9}
+      const g = this.data.graph;
+      const W = g.width || 480, H = g.height || 380;
+      this.R = g.nodeRadius || NODE_R;
+      const pad = Math.max(30, this.R * 2.6);
+      if (this.R < 13) this.svg.classList.add("sv-small-nodes");
       const sx = (W - 2 * pad) / Math.max(1e-9, maxX - minX);
       const sy = (H - 2 * pad) / Math.max(1e-9, maxY - minY);
       this.pos = {};
@@ -291,12 +296,12 @@
     }
 
     // Segment between two nodes, shortened so it starts and ends at the circle edges
-    segment(a, b, endGap = NODE_R + 3) {
+    segment(a, b, endGap = this.R + 3) {
       const p = this.pos[a], q = this.pos[b];
       const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy);
       const ux = dx / len, uy = dy / len;
       return {
-        x1: p.x + ux * NODE_R, y1: p.y + uy * NODE_R,
+        x1: p.x + ux * this.R, y1: p.y + uy * this.R,
         x2: q.x - ux * endGap, y2: q.y - uy * endGap,
         ux, uy, len,
       };
@@ -318,7 +323,7 @@
 
       for (const e of this.data.graph.edges) {
         const s = this.segment(e.from, e.to);
-        const s2 = this.directed ? s : this.segment(e.from, e.to, NODE_R);
+        const s2 = this.directed ? s : this.segment(e.from, e.to, this.R);
         el("line", {...s2, class: "sv-edge", "marker-end": this.directed ? `url(#${this.markerId})` : null}, gEdges);
         if (e.label !== undefined) {
           // Label sits 30% along the edge, pushed to the left of the direction of travel
@@ -340,9 +345,9 @@
       for (const [id, n] of Object.entries(this.data.graph.nodes)) {
         const p = this.pos[id];
         const g = el("g", {class: "sv-node", transform: `translate(${p.x},${p.y})`}, gNodes);
-        el("circle", {r: NODE_R}, g);
+        el("circle", {r: this.R}, g);
         nodeLabel(el("text", {"text-anchor": "middle", dy: "0.35em"}, g), n.label ?? id);
-        const badge = el("g", {class: "sv-badge", transform: `translate(${NODE_R * 0.9},${-NODE_R * 0.9})`}, g);
+        const badge = el("g", {class: "sv-badge", transform: `translate(${this.R * 0.9},${-this.R * 0.9})`}, g);
         el("rect", {x: -2, y: -9, rx: 8, height: 18, width: 30}, badge);
         el("text", {x: 13, dy: "0.35em", "text-anchor": "middle"}, badge);
         this.nodeEls[id] = g;
@@ -361,7 +366,7 @@
         keys.add(key);
         const points = [];
         for (let i = 0; i < r.path.length - 1; i++) {
-          const s = this.segment(r.path[i], r.path[i + 1], NODE_R + 6);
+          const s = this.segment(r.path[i], r.path[i + 1], this.R + 6);
           if (i === 0) points.push([s.x1, s.y1]);
           // Run through the centre of intermediate nodes so the route reads as one stroke
           const q = this.pos[r.path[i + 1]];
@@ -370,10 +375,10 @@
         const d = "M" + points.map(p => p.join(",")).join(" L");
         const path = el("path", {
           d, class: `sv-route sv-route-${r.style || "solid"}`,
-          "marker-end": r.style === "dashed" ? null : `url(#${this.markerId}-${colorKey(r.color)})`,
+          "marker-end": r.style === "dashed" || r.style === "halo" ? null : `url(#${this.markerId}-${colorKey(r.color)})`,
         }, this.gRoutes);
         path.style.stroke = paint(r.color);
-        if (r.style !== "dashed") this.ensureColoredMarker(r.color);
+        if (r.style !== "dashed" && r.style !== "halo") this.ensureColoredMarker(r.color);
         if (!r.style || r.style === "solid") {
           if (!this.prevRouteKeys.has(key)) {
             const len = path.getTotalLength();
@@ -781,7 +786,7 @@
       }
       const points = [];
       for (let k = 0; k < info.path.length - 1; k++) {
-        const sgm = this.segment(info.path[k], info.path[k + 1], NODE_R + 6);
+        const sgm = this.segment(info.path[k], info.path[k + 1], this.R + 6);
         if (k === 0) points.push([sgm.x1, sgm.y1]);
         const q = this.pos[info.path[k + 1]];
         points.push(k === info.path.length - 2 ? [sgm.x2, sgm.y2] : [q.x, q.y]);

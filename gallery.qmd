@@ -109,6 +109,35 @@ algorithm out, wrote [`topological-sort.json`](examples/topological-sort.json) a
 
 {{< stepviz src="examples/topological-sort.json" >}}
 
+## Biology: sequence alignment
+
+Needleman–Wunsch lines up two whole sequences; Smith–Waterman finds the best-matching part. The
+table fills cell by cell (the orange arrow is the choice made), then the traceback prints the
+alignment. Change the sequences or the scores in **✎ Edit**; `"step": "row"` fills a row per step
+for longer sequences.
+
+::: {.panel-tabset}
+
+### Global (Needleman–Wunsch)
+
+{{< stepviz src="examples/alignment-global.json" >}}
+
+### Local (Smith–Waterman)
+
+{{< stepviz src="examples/alignment-local.json" >}}
+
+:::
+
+## Networks: routing in a fat tree
+
+A 4-ary fat tree, as in data-center networks: core, aggregation and edge switches and 16 hosts.
+Eight flows (each host sends and receives at most once) are routed first with **ECMP**, which picks
+one of the equal-cost paths by hashing the flow, and then **load-aware**, which picks the least
+loaded path. Badges count the flows through each switch; links glowing red carry more than one flow
+in the same direction.
+
+{{< stepviz src="examples/fattree.json" layout="stacked" >}}
+
 ## Matrices
 
 The same component draws matrices: highlighted rows and columns, cells that pop when their value

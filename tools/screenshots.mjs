@@ -17,6 +17,9 @@ const shots = [
   ["floyd-warshall.png", "gallery.html", `(b.querySelector(".sv-title") || {}).textContent?.startsWith("Floyd")`, 3, "", 1000],
   ["edit-distance.png", "gallery.html", `(b.querySelector(".sv-title") || {}).textContent?.startsWith("Edit distance")`, 43, "", 1000],
   ["quicksort.png", "gallery.html", `(b.querySelector(".sv-title") || {}).textContent === "Quicksort"`, 9, "", 1000],
+  ["alignment.png", "gallery.html", `b.querySelector(".stepviz-spec").textContent.includes("GCATGCU")`, 57, "", 1000],
+  ["fattree.png", "gallery.html", `b.querySelector(".stepviz-spec").textContent.includes("fattree")`, 9,
+    `b.querySelector(".sv-code-box").style.display = "none";`, 1000],
   ["edit-mode.png", "gallery.html", `(b.querySelector(".sv-title") || {}).textContent === "Dijkstra's shortest path"`, 3,
     `b.classList.remove("sv-exporting"); v.toggleTry(); b.querySelector(".sv-step-title").click();`, 1000],
 ];

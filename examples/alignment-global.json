@@ -1,0 +1,11 @@
+{
+  "generator": "alignment",
+  "mode": "global",
+  "a": "GATTACA",
+  "b": "GCATGCU",
+  "scores": {
+    "match": 1,
+    "mismatch": -1,
+    "gap": -1
+  }
+}
