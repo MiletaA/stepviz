@@ -1,0 +1,108 @@
+{
+  "title": "Topological sort (Kahn's algorithm): course prerequisites",
+  "header": ["Badge = number of unmet prerequisites (in-degree)", "Take any course with badge $0$"],
+  "graph": {
+    "nodes": {
+      "IN": {"x": 0, "y": 0}, "DM": {"x": 0, "y": 2},
+      "DS": {"x": 1, "y": 1},
+      "DB": {"x": 2, "y": 0}, "AL": {"x": 2, "y": 2},
+      "CO": {"x": 3, "y": 2}
+    },
+    "edges": [["IN", "DS"], ["DM", "DS"], ["DM", "AL"], ["DS", "AL"], ["DS", "DB"], ["AL", "CO"]]
+  },
+  "steps": [
+    {
+      "heading": "Start",
+      "panel": [
+        "Courses: <b>IN</b> intro programming, <b>DM</b> discrete maths, <b>DS</b> data structures, <b>AL</b> algorithms, <b>DB</b> databases, <b>CO</b> compilers.",
+        "An arrow $u \\to v$ means $u$ must come before $v$.",
+        "IN and DM have no prerequisites, so they start in the queue.",
+        "Queue: IN, DM &nbsp;·&nbsp; Order: (empty)"
+      ],
+      "nodes": {
+        "IN": {"state": "current", "badge": "0"}, "DM": {"state": "current", "badge": "0"},
+        "DS": {"badge": "2"}, "AL": {"badge": "2"}, "DB": {"badge": "1"}, "CO": {"badge": "1"}
+      }
+    },
+    {
+      "heading": "Take IN",
+      "panel": [
+        "IN is done, so DS loses one prerequisite: $2 \\to 1$.",
+        "DS still needs DM, so nothing new joins the queue.",
+        "Queue: DM &nbsp;·&nbsp; Order: IN"
+      ],
+      "routes": [{"path": ["IN", "DS"], "color": "#16a05d"}],
+      "nodes": {
+        "IN": {"state": "visited", "badge": "✓"}, "DM": {"state": "current", "badge": "0"},
+        "DS": {"badge": "1"}, "AL": {"badge": "2"}, "DB": {"badge": "1"}, "CO": {"badge": "1"}
+      }
+    },
+    {
+      "heading": "Take DM",
+      "panel": [
+        "DS: $1 \\to 0$, so DS joins the queue.",
+        "AL: $2 \\to 1$ (it still needs DS).",
+        "Queue: DS &nbsp;·&nbsp; Order: IN, DM"
+      ],
+      "routes": [
+        {"path": ["IN", "DS"], "color": "#16a05d"},
+        {"path": ["DM", "DS"], "color": "#16a05d"}, {"path": ["DM", "AL"], "color": "#16a05d"}
+      ],
+      "nodes": {
+        "IN": {"state": "visited", "badge": "✓"}, "DM": {"state": "visited", "badge": "✓"},
+        "DS": {"state": "current", "badge": "0"}, "AL": {"badge": "1"}, "DB": {"badge": "1"}, "CO": {"badge": "1"}
+      }
+    },
+    {
+      "heading": "Take DS",
+      "panel": [
+        "AL: $1 \\to 0$ and DB: $1 \\to 0$. Both join the queue.",
+        "Queue: AL, DB &nbsp;·&nbsp; Order: IN, DM, DS"
+      ],
+      "routes": [
+        {"path": ["IN", "DS"], "color": "#16a05d"},
+        {"path": ["DM", "DS"], "color": "#16a05d"}, {"path": ["DM", "AL"], "color": "#16a05d"},
+        {"path": ["DS", "AL"], "color": "#16a05d"}, {"path": ["DS", "DB"], "color": "#16a05d"}
+      ],
+      "nodes": {
+        "IN": {"state": "visited", "badge": "✓"}, "DM": {"state": "visited", "badge": "✓"}, "DS": {"state": "visited", "badge": "✓"},
+        "AL": {"state": "current", "badge": "0"}, "DB": {"state": "current", "badge": "0"}, "CO": {"badge": "1"}
+      }
+    },
+    {
+      "heading": "Take AL",
+      "panel": [
+        "CO: $1 \\to 0$, so CO joins the queue.",
+        "Queue: DB, CO &nbsp;·&nbsp; Order: IN, DM, DS, AL"
+      ],
+      "routes": [
+        {"path": ["IN", "DS"], "color": "#16a05d"},
+        {"path": ["DM", "DS"], "color": "#16a05d"}, {"path": ["DM", "AL"], "color": "#16a05d"},
+        {"path": ["DS", "AL"], "color": "#16a05d"}, {"path": ["DS", "DB"], "color": "#16a05d"},
+        {"path": ["AL", "CO"], "color": "#16a05d"}
+      ],
+      "nodes": {
+        "IN": {"state": "visited", "badge": "✓"}, "DM": {"state": "visited", "badge": "✓"}, "DS": {"state": "visited", "badge": "✓"},
+        "AL": {"state": "visited", "badge": "✓"}, "DB": {"state": "current", "badge": "0"}, "CO": {"state": "current", "badge": "0"}
+      }
+    },
+    {
+      "heading": "Take DB, then CO",
+      "panel": [
+        "Neither has outgoing arrows, so the queue empties.",
+        "Every course was taken: the graph has no cycle.",
+        "<b>Order: IN, DM, DS, AL, DB, CO</b>"
+      ],
+      "routes": [
+        {"path": ["IN", "DS"], "color": "#16a05d"},
+        {"path": ["DM", "DS"], "color": "#16a05d"}, {"path": ["DM", "AL"], "color": "#16a05d"},
+        {"path": ["DS", "AL"], "color": "#16a05d"}, {"path": ["DS", "DB"], "color": "#16a05d"},
+        {"path": ["AL", "CO"], "color": "#16a05d"}
+      ],
+      "nodes": {
+        "IN": {"state": "visited", "badge": "1"}, "DM": {"state": "visited", "badge": "2"}, "DS": {"state": "visited", "badge": "3"},
+        "AL": {"state": "visited", "badge": "4"}, "DB": {"state": "visited", "badge": "5"}, "CO": {"state": "visited", "badge": "6"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+---
+title: "PathFinder: negotiated congestion, step by step"
+subtitle: "Negotiated congestion from a 9-node example to a real VPR run"
+---
+
+PathFinder routes every net, checks which routing resources are shared, makes the shared ones
+more expensive and routes again. Over the iterations the nets *negotiate* who gets which resource.
+
+The example below is not a set of pictures: the steps are produced by running PathFinder on the
+graph in [`pathfinder-first-order.json`](examples/pathfinder-first-order.json).
+
+::: {.content-visible when-format="html"}
+Click the graph, use **Next** / **Back** / **▶ Play**, or focus the box and press the arrow keys.
+:::
+
+::: {.content-visible when-format="pdf"}
+The figures show the final step of each animation. The interactive version is on the website.
+:::
+
+{{< stepviz src="examples/pathfinder-first-order.json" >}}
+
+## First-order congestion: what to watch
+
+- In iteration 1, $p_{base} = 0.1$ is small, so being shared barely costs anything. All three nets
+  take the short route through $B$, and $B$ ends up used three times.
+- Each iteration raises $p_{base}$ by $0.1$. At iteration 11, routing $S_3$ through $B$ costs more
+  than going through $C$, so $S_3$ moves away.
+- At iteration 20 ($p_{base} = 2.0$) there are two exact ties (6 = 6). PathFinder keeps the first
+  candidate it finds, so $S_2$ moves to $A$ but $S_3$ goes back to $B$, and $B$ is still shared.
+- At iteration 21 ($p_{base} = 2.1$), $S_2$ also leaves $B$ for $A$. No node is shared any more,
+  so the routing is legal.
+
+## Second-order congestion
+
+Here $S_3$ has only one way out: through $C$. When $S_2$ is routed it doesn't know that $S_3$ will
+need $C$ later, because $S_3$ is routed after it. The present-congestion term $p_n$ can't see that
+conflict, so PathFinder adds a **history cost** $h_n$: every iteration in which a node is over-used
+makes it permanently more expensive.
+
+{{< stepviz src="examples/pathfinder-second-order.json" >}}
+
+- Iteration 1 matches the slides: $S_1$ takes $B$ (cost $2$), $S_2$ takes $C$ (cost $2$), and $S_3$
+  is forced onto $C$ too, so $C$ is shared.
+- After each iteration where $C$ was over-used, $h_C$ grows by $1$. By iteration 5, $S_2$ going
+  through $C$ is as expensive as going through $B$, and the nets start to negotiate.
+- At iteration 11, $B$ has collected history too, so $S_1$ moves to $A$, $S_2$ takes $B$ and $S_3$
+  keeps $C$. No node is shared: the routing is legal.
+
+## On a real FPGA grid
+
+The same negotiation on an island-style FPGA: a 4×4 grid of logic blocks with routing channels of
+**2 tracks** between them, switch boxes where channels cross, and every wire able to carry one net.
+Six nets cross the chip. Each net is routed by a shortest-path search on the routing-resource
+graph (the faint wires are what the search looked at), then PathFinder makes the shared wires more
+expensive and routes again. Red, pulsing wires are used by more than one net.
+
+{{< stepviz src="examples/fpga-route.json" >}}
+
+## A real run: or1200 in VPR
+
+The examples above are small enough to follow by hand. This one is a real design: the **or1200**
+CPU routed by [VPR](https://verilogtorouting.org) on a 26×26 FPGA with 3,046 nets, saved after every
+one of its 133 PathFinder iterations and imported with `vpr-import.mjs`. Each channel is coloured by
+how full it is; red channels still have wires used by more than one net. Six nets that fought over
+wires the longest are drawn on their actual tracks (hover a route to see its name).
+
+{{< stepviz src="examples/vpr-or1200.json" layout="stacked" >}}
+
+### Its critical path
+
+The same file, shown with `view="timing"`: VPR's worst setup path, placed on the chip. Each logic
+cell is mapped to the block it was packed into, and each connection between blocks is drawn on
+the wires it was routed on. The bar shows where the time goes.
+
+```markdown
+{{</* stepviz src="examples/vpr-or1200.json" view="timing" layout="stacked" */>}}
+```
+
+{{< stepviz src="examples/vpr-or1200.json" view="timing" layout="stacked" >}}
+
+### Its worst hold path
+
+Hold checks are the opposite problem: after a clock edge the old value must stay stable for a
+moment, so a path can also be **too fast**. `analysis="hold"` shows VPR's worst hold path from
+`report_timing.hold.rpt`. Here it never leaves one CLB, which is exactly why it is so fast.
+
+```markdown
+{{</* stepviz src="examples/vpr-or1200.json" view="timing" analysis="hold" layout="stacked" */>}}
+```
+
+{{< stepviz src="examples/vpr-or1200.json" view="timing" analysis="hold" layout="stacked" >}}
+
+::: {.callout-note collapse="true"}
+## Without the history cost it never converges
+
+Same graph, same rising $p_{base}$, but no $h_n$. $S_2$ always sees $C$ as free (cost $2$), and
+$S_3$ has no other choice, so $C$ stays shared forever. The run is stopped after 30 iterations.
+
+{{< stepviz src="examples/pathfinder-second-order-no-history.json" >}}
+:::
+
+The $h_n$ values on the original slides were illustrative. Here they follow one fixed rule
+($h_n$ grows by $1$ after every iteration in which $n$ is over-used), so every number on screen
+comes from the same calculation.

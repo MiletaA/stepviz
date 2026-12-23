@@ -1,0 +1,56 @@
+---
+title: "stepviz"
+subtitle: "Click-through, animated algorithm figures for Quarto"
+---
+
+**stepviz** turns a small JSON file into an animated figure that readers step through: graphs,
+matrices, sorting, shortest paths, PathFinder routing, and real FPGA results from VPR. The same
+figure works in a blog post, on a revealjs slide (every click is one step), in an exported PNG, GIF
+or PDF, and in Beamer (one overlay per step).
+
+{{< stepviz src="examples/pathfinder-first-order.json" >}}
+
+## Install
+
+```bash
+quarto add MiletaA/stepviz
+```
+
+## Use
+
+Put a JSON file next to your page and add one line where the figure should appear:
+
+```markdown
+{{</* stepviz src="dijkstra.json" */>}}
+```
+
+A generated figure is only a few lines, because the steps come from running the algorithm:
+
+```json
+{
+  "generator": "dijkstra",
+  "source": "S", "target": "T", "directed": false,
+  "nodes": {"S": {"x": 0, "y": 1}, "A": {"x": 1, "y": 0}, "B": {"x": 1, "y": 2}, "T": {"x": 2, "y": 1}},
+  "edges": [["S", "A", 4], ["S", "B", 2], ["A", "B", 1], ["A", "T", 5], ["B", "T", 8]]
+}
+```
+
+## What you get
+
+- **Generators** that run the algorithm and produce the steps: PathFinder, a synthetic FPGA router,
+  Dijkstra, BFS, DFS, A\*, Bellman–Ford, Floyd–Warshall, edit distance, matrix multiplication,
+  four sorting algorithms, binary search, and real VPR runs (routing per iteration, setup and hold
+  critical paths, block types).
+- **Hand-written figures** for anything else: graphs, matrices and arrays, step by step.
+- **Everything editable**: press **✎ Edit** under a figure and click any text (title, formulas,
+  step text, side panel, code), change the layout, or change the input and watch the algorithm run
+  again. **⤓ Export → JSON** keeps the changes.
+- **Layouts**: drawing only, text beside or below, a side panel with pseudocode or your own text.
+- **Export**: PNG or SVG of a step or of every step (.zip), GIF, PDF; Beamer and LaTeX PDF output
+  render every step automatically.
+- **Themes and dark mode**, keyboard control, screen-reader friendly step text, reduced motion.
+- **A checker** (`node _extensions/stepviz/check.mjs figure.json`) and a Claude Code skill, so
+  figures can be written by hand or by an AI and checked before publishing.
+
+See the [Gallery](gallery.qmd), the [PathFinder & FPGA](fpga.qmd) walkthrough and the
+[Guide](guide.qmd).

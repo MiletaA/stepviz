@@ -1,0 +1,35 @@
+project:
+  type: website
+  output-dir: _site
+  pre-render: node tools/make-guide.mjs
+  render:
+    - "*.qmd"
+  resources:
+    - examples/*.json
+    - examples/images/*
+
+website:
+  title: "stepviz"
+  description: "Click-through, animated algorithm figures for Quarto: graphs, matrices, sorting, PathFinder and real FPGA routing."
+  repo-url: https://github.com/MiletaA/stepviz
+  repo-actions: [issue]
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: gallery.qmd
+        text: Gallery
+      - href: fpga.qmd
+        text: PathFinder & FPGA
+      - href: guide.qmd
+        text: Guide
+    right:
+      - icon: github
+        href: https://github.com/MiletaA/stepviz
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true

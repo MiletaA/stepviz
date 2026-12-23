@@ -1,0 +1,19 @@
+{
+  "name": "stepviz",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Click-through, animated algorithm figures for Quarto",
+  "license": "MIT",
+  "author": "Mileta Avramovic",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/generators.test.mjs",
+    "check": "node _extensions/stepviz/check.mjs examples/*.json",
+    "docs": "node tools/make-guide.mjs && quarto render",
+    "smoke": "node tests/browser-smoke.mjs _site",
+    "screenshots": "node tools/screenshots.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "generator": "vpr",
+  "view": "timing",
+  "vpr": {
+    "grid": [
+      6,
+      6
+    ],
+    "widths": {
+      "x": 4,
+      "y": 4
+    },
+    "placement": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "timing": [
+      {
+        "name": "my example path",
+        "start": "reg_a.Q",
+        "end": "reg_b.D",
+        "arrival": 3.9,
+        "required": 3.5,
+        "slack": -0.4,
+        "met": false,
+        "steps": [
+          {
+            "kind": "logic",
+            "at": [
+              1,
+              1
+            ],
+            "delay": 0.3,
+            "label": "register A",
+            "cells": [
+              "reg_a"
+            ]
+          },
+          {
+            "kind": "route",
+            "from": [
+              1,
+              1
+            ],
+            "to": [
+              3,
+              1
+            ],
+            "delay": 0.9,
+            "label": "net n1",
+            "net": "n1",
+            "wires": [
+              [
+                "X",
+                1,
+                1,
+                3,
+                1,
+                2,
+                0
+              ]
+            ]
+          },
+          {
+            "kind": "logic",
+            "at": [
+              3,
+              1
+            ],
+            "delay": 0.6,
+            "label": "adder",
+            "cells": [
+              "add_0"
+            ]
+          },
+          {
+            "kind": "route",
+            "from": [
+              3,
+              1
+            ],
+            "to": [
+              3,
+              3
+            ],
+            "delay": 1.1,
+            "label": "net n2",
+            "net": "n2"
+          },
+          {
+            "kind": "logic",
+            "at": [
+              3,
+              3
+            ],
+            "delay": 0.5,
+            "label": "LUT",
+            "cells": [
+              "lut_7"
+            ]
+          },
+          {
+            "kind": "route",
+            "from": [
+              3,
+              3
+            ],
+            "to": [
+              4,
+              4
+            ],
+            "delay": 0.4,
+            "label": "net n3",
+            "net": "n3"
+          },
+          {
+            "kind": "logic",
+            "at": [
+              4,
+              4
+            ],
+            "delay": 0.1,
+            "label": "register B",
+            "cells": [
+              "reg_b"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "aside": {
+    "title": "Reading the figure",
+    "content": "Orange blocks are logic, orange lines are routing; the red one is the current hop.\n\nThe bar below the text shows where the time goes.",
+    "steps": {
+      "last": "Routing takes **2.4 ns** of **3.9 ns**: moving the adder closer to register A would help most."
+    }
+  },
+  "timingTitle": "A critical path, written by hand"
+}

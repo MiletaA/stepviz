@@ -1,0 +1,17 @@
+{
+  "generator": "dijkstra",
+  "title": "Dijkstra's shortest path",
+  "directed": false,
+  "source": "S",
+  "target": "T",
+  "nodes": {
+    "S": {"x": 0, "y": 1},
+    "A": {"x": 1, "y": 0}, "B": {"x": 1, "y": 2},
+    "C": {"x": 2, "y": 0}, "D": {"x": 2, "y": 2},
+    "T": {"x": 3, "y": 1}
+  },
+  "edges": [
+    ["S", "A", 4], ["S", "B", 2], ["A", "B", 1], ["A", "C", 5],
+    ["B", "D", 8], ["B", "C", 10], ["C", "D", 2], ["C", "T", 6], ["D", "T", 2]
+  ]
+}

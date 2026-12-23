@@ -1,0 +1,23 @@
+{
+  "generator": "pathfinder",
+  "title": "PathFinder: first-order congestion",
+  "nodes": {
+    "S1": {"x": 0, "y": 0, "label": "S_1"}, "S2": {"x": 1, "y": 0, "label": "S_2"}, "S3": {"x": 2, "y": 0, "label": "S_3"},
+    "A":  {"x": 0, "y": 1},                 "B":  {"x": 1, "y": 1},                 "C":  {"x": 2, "y": 1},
+    "D1": {"x": 0, "y": 2, "label": "D_1"}, "D2": {"x": 1, "y": 2, "label": "D_2"}, "D3": {"x": 2, "y": 2, "label": "D_3"}
+  },
+  "edges": [
+    ["S1", "A", 2], ["S1", "B", 1],
+    ["S2", "A", 3], ["S2", "B", 1], ["S2", "C", 4],
+    ["S3", "B", 1], ["S3", "C", 3],
+    ["A", "D1", 2], ["A", "D2", 3],
+    ["B", "D1", 1], ["B", "D2", 1], ["B", "D3", 1],
+    ["C", "D2", 4], ["C", "D3", 3]
+  ],
+  "nets": [
+    {"source": "S1", "sink": "D1", "color": "#c0392b"},
+    {"source": "S2", "sink": "D2", "color": "#1e88e5"},
+    {"source": "S3", "sink": "D3", "color": "#16a05d"}
+  ],
+  "pathfinder": {"pbase_start": 0.1, "pbase_step": 0.1, "history": false, "detail": [1, "last"]}
+}
