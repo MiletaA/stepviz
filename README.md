@@ -10,7 +10,7 @@ keys; on a revealjs slide every click is one step; in Beamer every step becomes 
 - **Generators** run the algorithm and make the steps, so the numbers are always right:
   PathFinder (negotiated congestion), an FPGA router on a channel grid, Dijkstra, BFS, DFS, A\*,
   Bellman–Ford, Floyd–Warshall, edit distance, matrix multiplication, bubble / insertion /
-  selection / quick sort, binary search, and **real VPR runs** (routing per iteration, setup and
+  selection / quick sort, binary search, and **VPR runs** (routing per iteration, setup and
   hold critical paths, block types).
 - **Hand-written figures** for anything else: graphs, matrices, arrays, FPGA timing paths.
 - **Everything is editable**: press **✎ Edit** under a figure and click any text, change the layout
@@ -26,7 +26,7 @@ keys; on a revealjs slide every click is one step; in Beamer every step becomes 
 | | |
 |---|---|
 | ![PathFinder on a 4×4 FPGA: nets on real tracks, over-used wires glowing red](images/fpga-grid.png) | ![VPR critical path of the or1200 CPU on a 26×26 FPGA, with block types and delay timeline](images/vpr-critical-path.png) |
-| **FPGA routing**: PathFinder on a channel grid, over-used wires in red | **Critical path** from a real VPR run, hop by hop, with block types |
+| **FPGA routing**: PathFinder on a channel grid, over-used wires in red | **Critical path** from a VPR run, hop by hop, with block types |
 | ![Real VPR routing of or1200 at iteration 12: channel congestion heat map and followed nets](images/vpr-routing.png) | ![Floyd–Warshall: graph and distance matrix side by side, with pseudocode](images/floyd-warshall.png) |
 | **VPR routing per iteration**: congestion heat map, nets on their tracks, convergence chart | **Graph + matrix** kept in sync, pseudocode highlighted |
 | ![Edit distance kitten to sitting: DP table with the edit path](images/edit-distance.png) | ![Quicksort as bars with the partition, pivot and swaps](images/quicksort.png) |
@@ -84,7 +84,7 @@ node _extensions/stepviz/check.mjs figure.json
 The checker runs the generator and reports unknown nodes, routes along missing edges, cells outside
 a matrix, positions outside an FPGA grid and unbalanced `$` math.
 
-## Real VPR runs
+## VPR runs
 
 Run VPR with `--save_routing_per_iteration on`, then import the run folder:
 
