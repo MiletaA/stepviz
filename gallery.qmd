@@ -27,7 +27,7 @@ The [full walkthrough](fpga.qmd) also has the second-order example.
 
 {{< stepviz src="examples/pathfinder-first-order.json" >}}
 
-## FPGA routing on a real grid
+## FPGA grid
 
 PathFinder on an island-style FPGA: logic blocks, routing channels with 2 tracks, switch boxes at
 the crossings. Each net is searched on the routing-resource graph (faint wires = searched), and

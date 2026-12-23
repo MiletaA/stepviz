@@ -26,13 +26,13 @@ keys; on a revealjs slide every click is one step; in Beamer every step becomes 
 
 | | |
 |---|---|
-| ![PathFinder on a 4×4 FPGA: nets on real tracks, over-used wires glowing red](images/fpga-grid.png) | ![VPR critical path of the or1200 CPU on a 26×26 FPGA, with block types and delay timeline](images/vpr-critical-path.png) |
-| **FPGA routing**: PathFinder on a channel grid, over-used wires in red | **Critical path** from a VPR run, hop by hop, with block types |
-| ![Real VPR routing of or1200 at iteration 12: channel congestion heat map and followed nets](images/vpr-routing.png) | ![Floyd–Warshall: graph and distance matrix side by side, with pseudocode](images/floyd-warshall.png) |
+| ![PathFinder on a 4×4 FPGA grid: nets on their tracks, over-used wires glowing red](images/fpga-grid.gif) | ![VPR critical path of the or1200 CPU on a 26×26 FPGA, with block types and delay timeline](images/vpr-critical-path.gif) |
+| **FPGA grid**: PathFinder routing on the channels, over-used wires in red | **Critical path** from a VPR run, hop by hop, with block types |
+| ![VPR routing of or1200, iteration by iteration: channel congestion heat map and followed nets](images/vpr-routing.gif) | ![Floyd–Warshall: graph and distance matrix side by side, with pseudocode](images/floyd-warshall.gif) |
 | **VPR routing per iteration**: congestion heat map, nets on their tracks, convergence chart | **Graph + matrix** kept in sync, pseudocode highlighted |
-| ![Edit distance kitten to sitting: DP table with the edit path](images/edit-distance.png) | ![Quicksort as bars with the partition, pivot and swaps](images/quicksort.png) |
+| ![Edit distance kitten to sitting: the DP table filling up, then the edit path](images/edit-distance.gif) | ![Quicksort as bars with the partition, pivot and swaps](images/quicksort.gif) |
 | **Dynamic programming** tables with dependency arrows | **Arrays and sorting** as animated bars |
-| ![Needleman–Wunsch alignment of GATTACA and GCATGCU with the traceback and the aligned sequences](images/alignment.png) | ![A 4-ary fat tree with eight flows routed by ECMP; congested link directions glow red](images/fattree.png) |
+| ![Needleman–Wunsch alignment of GATTACA and GCATGCU with the traceback and the aligned sequences](images/alignment.gif) | ![A 4-ary fat tree: eight flows routed by ECMP, then load-aware; congested link directions glow red](images/fattree.gif) |
 | **Sequence alignment**: Needleman–Wunsch and Smith–Waterman | **Fat-tree routing**: ECMP hashing vs. load-aware paths |
 
 ![Edit mode: click any text in a figure to change it](images/edit-mode.png)
@@ -126,7 +126,7 @@ authoring guide doubles as instructions for any other assistant.
 npm test                 # known-answer tests for every generator, and the checker on every example
 npm run docs             # render the documentation site into _site/
 npm run smoke            # open every docs page in headless Chrome and check every figure builds
-npm run screenshots      # retake the README images from the docs site
+npm run screenshots      # remake the README GIFs and images from the docs site
 ```
 
 ## License

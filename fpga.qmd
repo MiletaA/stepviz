@@ -46,7 +46,7 @@ makes it permanently more expensive.
 - At iteration 11, $B$ has collected history too, so $S_1$ moves to $A$, $S_2$ takes $B$ and $S_3$
   keeps $C$. No node is shared: the routing is legal.
 
-## On a real FPGA grid
+## FPGA grid
 
 The same negotiation on an island-style FPGA: a 4×4 grid of logic blocks with routing channels of
 **2 tracks** between them, switch boxes where channels cross, and every wire able to carry one net.

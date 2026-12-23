@@ -1,5 +1,5 @@
 /*
- * VPR view for stepviz: a real FPGA from a VPR run. Tiles (placed blocks darker), every channel
+ * VPR view for stepviz: an FPGA from a VPR run. Tiles (placed blocks darker), every channel
  * coloured by how full it is (red where wires are overused), and the routing trees of the
  * followed nets drawn on their actual tracks.
  *
