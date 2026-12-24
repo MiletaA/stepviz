@@ -1,0 +1,9 @@
+{
+  "generator": "topology",
+  "type": "hypercube",
+  "n": 4,
+  "routing": [
+    "ecube",
+    "adaptive"
+  ]
+}

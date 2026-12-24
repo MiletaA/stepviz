@@ -1,0 +1,7 @@
+{
+  "generator": "topology",
+  "type": "dragonfly",
+  "groups": 6,
+  "routers": 4,
+  "seed": 2
+}

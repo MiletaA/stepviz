@@ -284,13 +284,16 @@
       const g = this.data.graph;
       const W = g.width || 480, H = g.height || 380;
       this.R = g.nodeRadius || NODE_R;
-      const pad = Math.max(30, this.R * 2.6);
+      // Room around the drawing for labels and badges (badges sit to the upper right of a node)
+      const pad = Math.max(30, this.R * 2.6) + 14;
       if (this.R < 13) this.svg.classList.add("sv-small-nodes");
       const sx = (W - 2 * pad) / Math.max(1e-9, maxX - minX);
       const sy = (H - 2 * pad) / Math.max(1e-9, maxY - minY);
       this.pos = {};
+      // A single row or column is centred instead of stuck to an edge
+      const flatX = maxX - minX < 1e-9, flatY = maxY - minY < 1e-9;
       for (const [id, n] of Object.entries(this.data.graph.nodes)) {
-        this.pos[id] = {x: pad + (n.x - minX) * sx, y: pad + (n.y - minY) * sy};
+        this.pos[id] = {x: flatX ? W / 2 : pad + (n.x - minX) * sx, y: flatY ? H / 2 : pad + (n.y - minY) * sy};
       }
       this.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     }
@@ -321,11 +324,15 @@
       const gLabels = el("g", {class: "sv-edge-labels"}, this.svg);
       const gNodes = el("g", {class: "sv-nodes"}, this.svg);
 
+      // Edges are kept by "from>to" so a step can change their label or look (step.edges)
+      this.edgeEls = {};
       for (const e of this.data.graph.edges) {
         const s = this.segment(e.from, e.to);
         const s2 = this.directed ? s : this.segment(e.from, e.to, this.R);
-        el("line", {...s2, class: "sv-edge", "marker-end": this.directed ? `url(#${this.markerId})` : null}, gEdges);
-        if (e.label !== undefined) {
+        const line = el("line", {...s2, class: "sv-edge", "marker-end": this.directed ? `url(#${this.markerId})` : null}, gEdges);
+        const entry = {line, label: null, text: e.label === undefined ? "" : `(${e.label})`};
+        this.edgeEls[`${e.from}>${e.to}`] = entry;
+        {
           // Label sits 30% along the edge, pushed to the left of the direction of travel
           const t = 0.3, off = 12;
           const x = s.x1 + (s.x2 - s.x1) * t - s.uy * off;
@@ -337,7 +344,8 @@
             ev.stopPropagation();
             this.editEdge(edgeIndex);
           });
-          text.textContent = `(${e.label})`;
+          text.textContent = entry.text;
+          entry.label = text;
         }
       }
 
@@ -404,6 +412,21 @@
       el("path", {d: "M0,0 L10,5 L0,10 z"}, marker).style.fill = paint(color);
     }
 
+    // step.edges: {"A>B": {"label": "3/5", "state": "full" | "cut" | "down" | "blocked" | "active"}}
+    // (for undirected graphs "B>A" works too). Edges not listed keep their normal look.
+    drawEdges(step) {
+      const changes = step.edges || {};
+      for (const [key, entry] of Object.entries(this.edgeEls)) {
+        const [a, b] = key.split(">");
+        const st = changes[key] || (!this.directed ? changes[`${b}>${a}`] : undefined) || {};
+        entry.line.setAttribute("class", "sv-edge" + (st.state ? ` sv-edge-${st.state}` : ""));
+        if (entry.label) {
+          entry.label.textContent = st.label !== undefined ? String(st.label) : entry.text;
+          entry.label.classList.toggle("sv-edge-label-changed", st.label !== undefined);
+        }
+      }
+    }
+
     drawNodes(step) {
       for (const [id, g] of Object.entries(this.nodeEls)) {
         const state = (step.nodes || {})[id] || {};
@@ -458,6 +481,7 @@
       if (this.hasGraph) {
         this.drawRoutes(step);
         this.drawNodes(step);
+        this.drawEdges(step);
       }
       if (this.codeLines) this.highlightCode(step);
       if (this.asideEl) {

@@ -26,6 +26,8 @@ const images = [
   ["quicksort.gif", "gallery.html", `${title("Quicksort")} && b.querySelector(".sv-bar")`, range(0, 30), "", 550],
   ["alignment.gif", "gallery.html", spec("GCATGCU"), [...range(0, 48, 3), 49, 50], hideCode, 450],
   ["fattree.gif", "gallery.html", spec("fattree"), range(0, 18), hideCode, 900],
+  ["max-flow.gif", "gallery.html", spec("maxflow"), range(0, 6), "", 1500, 760],
+  ["noc-deadlock.gif", "gallery.html", spec("deadlock"), range(0, 6), "", 1600, 760],
   ["edit-mode.png", "gallery.html", title("Dijkstra's shortest path"), 3,
     `b.classList.remove("sv-exporting"); v.toggleTry(); b.querySelector(".sv-step-title").click();`],
 ];

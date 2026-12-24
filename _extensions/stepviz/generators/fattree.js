@@ -87,7 +87,11 @@
       return x;
     };
 
-    const modes = spec.routing === "ecmp" ? ["ecmp"] : spec.routing === "balanced" ? ["balanced"] : ["ecmp", "balanced"];
+    const modes = spec.routing === "ecmp" ? ["ecmp"] : spec.routing === "balanced" ? ["balanced"]
+      : spec.routing === "valiant" ? ["valiant"] : spec.routing === "all" ? ["ecmp", "valiant", "balanced"] : ["ecmp", "balanced"];
+    let vseed = spec.seed || 5;
+    const vrand = () => (vseed = (vseed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const modeName = m => ({ecmp: "ECMP", balanced: "Load-aware", valiant: "Valiant"})[m];
     const flowColor = i => COLORS[i % COLORS.length];
     const flowTex = ([s, d], i) => `<b style="color:var(--sv-c-${flowColor(i)})">${s} → ${d}</b>`;
     const steps = [];
@@ -112,7 +116,10 @@
         const cands = paths(s, d);
         let pick;
         let why;
-        if (mode === "ecmp") {
+        if (mode === "valiant") {
+          pick = Math.floor(vrand() * cands.length);
+          why = `Valiant: a random intermediate switch, here path ${pick + 1} of ${cands.length}; random choices spread any traffic pattern on average.`;
+        } else if (mode === "ecmp") {
           pick = hash(s, d) % cands.length;
           why = `ECMP: $hash(${s}, ${d}) \\bmod ${cands.length} = ${pick}$, so path ${pick + 1} of ${cands.length}, whatever the other flows do.`;
         } else {
@@ -131,7 +138,7 @@
         if (cands.length > 1) cands.forEach((p, i) => { if (i !== pick) routes.push({path: p, color: flowColor(f), style: "dashed"}); });
         routes.push({path, color: flowColor(f)});
         steps.push({
-          heading: `${mode === "ecmp" ? "ECMP" : "Load-aware"}: flow ${f + 1}`,
+          heading: `${modeName(mode)}: flow ${f + 1}`,
           sub: `${s} → ${d}`,
           panel: [
             `Flow ${flowTex([s, d], f)} has ${cands.length} shortest path${cands.length > 1 ? "s" : ""} (dashed).`,
@@ -140,7 +147,7 @@
           ],
           routes,
           nodes: switchLoads(chosen, s, d),
-          lines: mode === "ecmp" ? [1, 2, 3, 4] : [1, 2, 5, 6],
+          lines: mode === "balanced" ? [1, 2, 5, 6] : mode === "valiant" ? [1, 2, 7] : [1, 2, 3, 4],
         });
       });
       const over = [...load.entries()].filter(([, n]) => n > 1);
@@ -150,17 +157,19 @@
       const routes = over.map(([l]) => ({path: l.split("|"), color: "red", style: "halo"}))
         .concat(chosen.map((p, i) => ({path: p, color: flowColor(i)})));
       steps.push({
-        heading: `${mode === "ecmp" ? "ECMP" : "Load-aware"} routing: result`,
+        heading: `${modeName(mode)} routing: result`,
         panel: [
           over.length
             ? `<b class="sv-bad">${over.length} link direction${over.length > 1 ? "s carry" : " carries"} more than one flow</b> (red glow); ` +
               `the busiest carries ${maxLoad}, so those flows get 1/${maxLoad} of the bandwidth.`
             : `<b class="sv-good">Every link direction carries at most one flow ✓</b> All flows run at full speed.`,
-          mode === "ecmp"
+          mode === "valiant"
+            ? "Valiant routing picks the intermediate switch at random: good on average for any traffic, but it does not react to the actual load."
+            : mode === "ecmp"
             ? "ECMP spreads flows by hashing, without looking at load, so collisions happen by chance even when free paths exist."
             : "Choosing the least loaded path uses the fat tree's path diversity; it needs knowledge of the current load (a controller or adaptive switches).",
-        ].concat(mode === "balanced" && results.ecmp ? [
-          `Compared with ECMP: shared links ${results.ecmp.over} → ${over.length}, busiest link ${results.ecmp.maxLoad} → ${maxLoad}.`,
+        ].concat(Object.keys(results).length > 1 ? [
+          Object.entries(results).map(([m, r]) => `${modeName(m)}: ${r.over} shared link directions, busiest ${r.maxLoad}`).join("<br>"),
         ] : []),
         routes,
         nodes: switchLoads(chosen),
@@ -194,6 +203,7 @@
         "    else (load-aware):",
         "        p = path in P whose busiest link has the fewest flows",
         "count flows per link; more than one = shared bandwidth",
+        "Valiant: p = path through a random core switch",
       ],
     };
   };

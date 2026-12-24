@@ -1,0 +1,8 @@
+{
+  "generator": "noc",
+  "size": [
+    3,
+    3
+  ],
+  "demo": "deadlock"
+}

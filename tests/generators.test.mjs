@@ -134,6 +134,62 @@ test("fat tree: every flow has (k/2)^2 paths across pods and load-aware routing 
   }
 });
 
+test("network protocols: distance vector, link state and spanning tree", () => {
+  const dv = generators.distancevector(example("distance-vector.json"));
+  assert.equal(dv.steps.at(-1).heading, "Count to infinity");
+  const dColumn = s => Object.entries(s.set ? s.set.D : {}).filter(([k]) => k.endsWith(",3")).map(([, v]) => v);
+  const lastTable = [...dv.steps].reverse().find(s => s.set);
+  assert.ok(dColumn(lastTable).slice(0, 3).every(v => v === "∞"), "A, B and C end with D unreachable");
+  const poison = generators.distancevector(example("distance-vector-poison.json"));
+  assert.equal(poison.steps.at(-1).heading, "Converged again");
+  assert.ok(poison.steps.length < dv.steps.length);
+  const ls = generators.linkstate(example("link-state.json"));
+  assert.ok(strip(ls.steps.at(-1).panel.join(" ")).includes("$A \\to B \\to C \\to D \\to E$ Length: 7"));
+  const stp = generators.stp(example("stp.json"));
+  const blocked = Object.keys(stp.steps.at(-1).edges).sort();
+  same(blocked, ["S1>S3", "S2>S5", "S4>S5"]);
+  assert.match(strip(stp.steps.at(-1).panel[0]), /^4 links forward, 3 blocked/);
+});
+
+test("max flow equals the min cut on the CLRS network", () => {
+  const mf = generators.maxflow(example("max-flow.json"));
+  assert.equal(mf.steps.at(-1).heading, "Maximum flow = 23");
+  const cut = Object.entries(mf.steps.at(-1).edges).filter(([, e]) => e.state === "cut").map(([k]) => k).sort();
+  same(cut, ["v1>v3", "v4>t", "v4>v3"]);
+  // flow conservation at every inner node
+  const flows = Object.fromEntries(Object.entries(mf.steps.at(-1).edges).map(([k, e]) => [k, Number(e.label.split("/")[0])]));
+  for (const v of ["v1", "v2", "v3", "v4"]) {
+    const inflow = Object.entries(flows).filter(([k]) => k.endsWith(">" + v)).reduce((a, [, f]) => a + f, 0);
+    const outflow = Object.entries(flows).filter(([k]) => k.startsWith(v + ">")).reduce((a, [, f]) => a + f, 0);
+    assert.equal(inflow, outflow, v);
+  }
+});
+
+test("network on chip: the turn cycle deadlocks, XY routing does not", () => {
+  const d = generators.noc(example("noc-deadlock.json"));
+  assert.ok(d.steps.some(s => s.heading === "Deadlock"));
+  const xy = d.steps.at(-1).routes.map(r => r.path);
+  const used = new Set();
+  for (const p of xy) for (let i = 1; i < p.length; i++) {
+    const k = p[i - 1] + ">" + p[i];
+    assert.ok(!used.has(k), "XY routes of the four packets use different link directions");
+    used.add(k);
+  }
+});
+
+test("topologies: butterfly blocks, Beneš rearranges, adaptive and Valiant spread the load", () => {
+  const busiest = d => d.steps.filter(s => /result/.test(s.heading)).map(s => {
+    const m = strip(s.panel[0]).match(/Busiest link: (\d+)/);
+    return m ? Number(m[1]) : 1;
+  });
+  same(busiest(generators.topology(example("butterfly.json"))), [2]);
+  same(busiest(generators.topology(example("benes.json"))), [2, 1]);
+  same(busiest(generators.topology(example("hypercube.json"))), [2, 1]);
+  same(busiest(generators.topology(example("dragonfly.json"))), [4, 1]);
+  const ft = generators.fattree(example("fattree-valiant.json"));
+  assert.equal(ft.steps.filter(s => /result/.test(s.heading)).length, 3);
+});
+
 test("FPGA router converges to a legal routing", () => {
   const d = generators.fpgaroute(example("fpga-route.json"));
   same(d.iterations.map(it => it.over.length), [8, 3, 0]);

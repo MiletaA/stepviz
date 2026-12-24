@@ -25,6 +25,7 @@ local function add_dependencies()
       "generators/pathfinder.js", "generators/dijkstra.js", "generators/matrix-algorithms.js",
       "generators/graph-search.js", "generators/arrays.js", "generators/fpgaroute.js",
       "generators/vpr-run.js", "generators/alignment.js", "generators/fattree.js",
+      "generators/networks.js",
     },
     stylesheets = { "stepviz.css" },
     -- loaded on demand by export.js, from the folder export.js is served from

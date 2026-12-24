@@ -128,15 +128,83 @@ for longer sequences.
 
 :::
 
-## Networks: routing in a fat tree
+## Networks
+
+::: {.panel-tabset}
+
+### Fat tree
 
 A 4-ary fat tree, as in data-center networks: core, aggregation and edge switches and 16 hosts.
-Eight flows (each host sends and receives at most once) are routed first with **ECMP**, which picks
-one of the equal-cost paths by hashing the flow, and then **load-aware**, which picks the least
-loaded path. Badges count the flows through each switch; links glowing red carry more than one flow
-in the same direction.
+Eight flows (each host sends and receives at most once) are routed with **ECMP** (a hash picks one
+of the equal-cost paths), **Valiant** (a random intermediate switch) and **load-aware** routing (the
+least loaded path). Badges count the flows through each switch; links glowing red carry more than
+one flow in the same direction.
 
-{{< stepviz src="examples/fattree.json" layout="stacked" >}}
+{{< stepviz src="examples/fattree-valiant.json" layout="stacked" >}}
+
+### Distance vector
+
+RIP-style routing tables (right) next to the network (left): every round each router learns from
+its neighbours. Then the link C–D fails and the routers **count to infinity**, passing a route
+that no longer exists back and forth. The second figure uses **poison reverse** and converges at once.
+
+{{< stepviz src="examples/distance-vector.json" code="false" >}}
+
+{{< stepviz src="examples/distance-vector-poison.json" code="false" >}}
+
+### Link state
+
+OSPF-style: every router floods its link-state packet until all databases are identical, then
+router A runs Dijkstra on the complete map.
+
+{{< stepviz src="examples/link-state.json" code="false" >}}
+
+### Spanning tree
+
+The Spanning Tree Protocol removes loops: the bridges elect the lowest ID as root, pick their root
+ports, and block every port that would close a loop (dotted).
+
+{{< stepviz src="examples/stp.json" >}}
+
+### Max flow
+
+Edmonds–Karp on the network from *Introduction to Algorithms* (CLRS): shortest augmenting paths
+until no path has room left, then the minimum cut, whose capacity equals the maximum flow (23).
+
+{{< stepviz src="examples/max-flow.json" >}}
+
+### Network on chip
+
+Wormhole routing on a mesh: four packets that each turn the same way wait for each other in a
+circle and **deadlock**; with XY routing the forbidden turns make the cycle impossible.
+
+{{< stepviz src="examples/noc-deadlock.json" >}}
+
+XY routing of packets on a 4×4 mesh:
+
+{{< stepviz src="examples/noc-xy.json" >}}
+
+### Topologies
+
+**Hypercube**: dimension-order (e-cube) routing vs. adaptive routing over the many shortest paths.
+
+{{< stepviz src="examples/hypercube.json" layout="stacked" >}}
+
+**Butterfly**: one path per input–output pair, so a permutation can collide (blocking).
+
+{{< stepviz src="examples/butterfly.json" layout="stacked" >}}
+
+**Beneš**: two butterflies back to back; with the free choices set right, any permutation routes
+without conflict (rearrangeable).
+
+{{< stepviz src="examples/benes.json" layout="stacked" >}}
+
+**Dragonfly**: groups joined by one global link per pair. All of group 0 sends to group 1: minimal
+routing squeezes every flow through one global link, Valiant routing spreads them over other groups.
+
+{{< stepviz src="examples/dragonfly.json" layout="stacked" >}}
+
+:::
 
 ## Matrices
 

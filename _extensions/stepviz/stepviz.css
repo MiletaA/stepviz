@@ -334,3 +334,13 @@ body.quarto-dark .stepviz .sv-btn-primary { background: var(--sv-ink); color: va
 /* "style": "halo": a wide translucent glow behind other routes (e.g. congested links) */
 .sv-route-halo { stroke-width: 12; opacity: 0.3; stroke-linecap: round; }
 .sv-small-nodes .sv-route-halo { stroke-width: 10; }
+
+/* Edge states set per step (step.edges) */
+.sv-edge { transition: stroke 0.3s, stroke-width 0.3s, opacity 0.3s; }
+.sv-edge-active { stroke: var(--sv-c-blue); stroke-width: 2.6; }
+.sv-edge-full { stroke: var(--sv-ink); stroke-width: 3.4; }
+.sv-edge-cut { stroke: var(--sv-bad); stroke-width: 4; stroke-dasharray: 8 4; }
+.sv-edge-down { stroke: var(--sv-bad); stroke-dasharray: 3 5; opacity: 0.55; }
+.sv-edge-blocked { stroke: var(--sv-muted); stroke-dasharray: 2 6; opacity: 0.5; }
+.sv-edge-label-changed { fill: var(--sv-c-blue); }
+.sv-graph { overflow: visible; }

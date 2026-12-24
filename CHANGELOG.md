@@ -6,6 +6,12 @@
   alignment, cell or row steps, configurable scores) and `fattree` (k-ary fat tree, ECMP vs.
   load-aware routing over equal-cost paths, full-duplex link load).
 - Graphs can set their canvas size (`width`, `height`) and `nodeRadius` for many nodes.
+- Network generators: `distancevector` (RIP, count-to-infinity, poison reverse), `linkstate`
+  (OSPF flooding + SPF), `stp` (Spanning Tree Protocol), `maxflow` (Edmonds–Karp and min cut),
+  `noc` (mesh XY routing, wormhole deadlock and the turn model), `topology` (hypercube e-cube /
+  adaptive / Valiant, butterfly, Beneš rearrangeable routing, dragonfly minimal vs. Valiant);
+  `fattree` gains Valiant routing.
+- Graph steps can change edge labels and states (`step.edges`); route style `halo`.
 
 ## 0.1.0 (2026-12-24)
 

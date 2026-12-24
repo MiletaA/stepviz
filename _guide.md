@@ -38,7 +38,13 @@ to be right.
 | `fpgaroute` | `grid` (N for an N×N CLB array), `tracks` (W per channel), `nets` `[{name, source: [x, y], sink: [x, y], color}]`, `pathfinder: {pbase_start, pbase_step, h_step, max_iterations, detail}` | PathFinder on an island-style FPGA: channels, switch boxes, the search per net, congestion halos |
 | `vpr` | made by `vpr-import.mjs` from a VPR run (see below) | A real routing run: channel congestion per iteration, followed nets on their tracks, VPR's own numbers and convergence chart |
 | `alignment` | `a`, `b` (sequences), `mode`: `global` (Needleman–Wunsch) or `local` (Smith–Waterman), `scores` `{match, mismatch, gap}`, `step`: `cell` or `row` | Sequence alignment: the score table with arrows, then the traceback and the aligned sequences |
-| `fattree` | `k` (even, 2–8), `routing`: `ecmp`, `balanced` or `both`, `flows` `[["H0", "H9"], ...]` or `{"random": 8, "seed": 2}` | A k-ary fat tree: equal-cost paths per flow, ECMP hashing vs. load-aware routing, link directions carrying more than one flow |
+| `fattree` | `k` (even, 2–8), `routing`: `ecmp`, `valiant`, `balanced`, `both` (ECMP + load-aware) or `all`, `flows` `[["H0", "H9"], ...]` or `{"random": 8, "seed": 2}` | A k-ary fat tree: equal-cost paths per flow, ECMP hashing vs. load-aware routing, link directions carrying more than one flow |
+| `distancevector` | `nodes`, `edges` `[a, b, cost]`, `focus` (destination shown on the graph), `fail` `[a, b]`, `fix`: `none` or `poison-reverse`, `infinity` (16) | Routing tables round by round, a link failure, count-to-infinity |
+| `linkstate` | `nodes`, `edges` `[a, b, cost]`, `router`, `target` | Flooding of link-state packets, then Dijkstra at one router |
+| `stp` | `nodes` (optional `bridgeId`), `edges` `[a, b, cost]` | Spanning Tree Protocol: root election, root ports, blocked ports |
+| `maxflow` | `nodes`, `edges` `[u, v, capacity]` (directed), `source`, `sink` | Edmonds–Karp augmenting paths with flow/capacity labels, then the min cut |
+| `noc` | `size` `[w, h]`, `packets` `[[[x, y], [x, y]], ...]`, or `demo`: `deadlock` | Network-on-chip mesh: XY routing, wormhole deadlock and the turn model |
+| `topology` | `type`: `hypercube` (`n`, `routing`: `ecube` / `adaptive` / `valiant`), `butterfly` / `benes` (`n`, `permutation`), `dragonfly` (`groups`, `routers`); `flows`, `seed` | Interconnection networks and their routing: load per link direction for each routing scheme |
 | `bfs` | `nodes`, `edges` `[a, b]`, `directed`, `source`, optional `target` | Breadth-first search, levels, BFS tree |
 | `dfs` | `nodes`, `edges`, `directed`, `source` | Depth-first search, discovery/finish times, cycle edges |
 | `astar` | `nodes`, `edges` `[a, b, w]`, `source`, `target`, optional `h` `{node: estimate}` or `heuristic_scale` | A* with $f = g + h$ (default $h$ = straight-line distance from the node positions) |
@@ -297,6 +303,10 @@ Colours can be names: `red`, `blue`, `green`, `orange`, `grey`, `purple`, `teal`
 "theme": {"accent": "#7c3aed", "good": "#0891b2", "bad": "#db2777",
           "palette": {"red": "#db2777", "blue": "#2563eb"}, "font": "Georgia, serif"}
 ```
+
+Graph steps can also change edges: `"edges": {"A>B": {"label": "3/5", "state": "full"}}` sets an edge's
+label and look for that step (`active`, `full`, `cut`, `down`, `blocked`); for undirected graphs `"B>A"`
+works too.
 
 Arrays: a matrix with `"bars": true` draws a bar above each value of its first row.
 Generators accept `"playDelay"` (ms per step when playing).
