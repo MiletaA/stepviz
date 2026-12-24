@@ -1,0 +1,10 @@
+/* Docs site: long code lines wrap on narrow screens instead of widening the page */
+@media (max-width: 720px) {
+  pre.sourceCode, pre.sourceCode > code, pre.sourceCode > code > span {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+  }
+  pre.sourceCode > code > span { display: inline !important; }
+  div.sourceCode { overflow-x: hidden; }
+  :not(pre) > code { white-space: normal !important; overflow-wrap: anywhere; }
+}

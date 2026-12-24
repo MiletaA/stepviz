@@ -344,3 +344,34 @@ body.quarto-dark .stepviz .sv-btn-primary { background: var(--sv-ink); color: va
 .sv-edge-blocked { stroke: var(--sv-muted); stroke-dasharray: 2 6; opacity: 0.5; }
 .sv-edge-label-changed { fill: var(--sv-c-blue); }
 .sv-graph { overflow: visible; }
+
+/* Phones and narrow columns: drawing first, controls right under it (pinned while the figure is in
+   view), then the step text and the side panel. Slides keep their own layout. */
+.sv-panel { overflow-wrap: anywhere; }
+.sv-candidate, .sv-panel .katex-display { overflow-x: auto; overflow-y: hidden; }
+@media (max-width: 720px) {
+  .stepviz:not(.stepviz-slides) { display: flex; flex-direction: column; padding: 10px 10px 8px; }
+  .stepviz:not(.stepviz-slides) .sv-body,
+  .stepviz:not(.stepviz-slides) .sv-drawings,
+  .stepviz:not(.stepviz-slides) .sv-side-split { display: contents; }
+  .stepviz:not(.stepviz-slides) .sv-title { order: 1; font-size: 0.98rem; }
+  .stepviz:not(.stepviz-slides) .sv-header { order: 2; font-size: 0.82rem; gap: 2px 14px; }
+  .stepviz:not(.stepviz-slides) .sv-graph { order: 3; margin: 4px 0; }
+  .stepviz:not(.stepviz-slides) .sv-hover-info { order: 4; }
+  .stepviz:not(.stepviz-slides) .sv-controls {
+    order: 5; position: sticky; bottom: 0; z-index: 5; margin: 4px -10px 6px; padding: 6px 10px;
+    background: var(--sv-bg); border-top: 1px solid color-mix(in srgb, var(--sv-ink) 12%, transparent);
+    gap: 6px;
+  }
+  .stepviz:not(.stepviz-slides) .sv-controls .sv-btn { padding: 5px 9px; font-size: 0.85rem; }
+  .stepviz:not(.stepviz-slides) .sv-controls .sv-slider { order: 10; flex-basis: 100%; }
+  .stepviz:not(.stepviz-slides) .sv-side, .stepviz:not(.stepviz-slides) .sv-side-text { order: 6; }
+  .stepviz:not(.stepviz-slides) .sv-code-col, .stepviz:not(.stepviz-slides) .sv-code-below { order: 7; }
+  .stepviz:not(.stepviz-slides) .sv-try { order: 8; }
+  .stepviz:not(.stepviz-slides) .sv-panel { font-size: 0.9rem; }
+  .stepviz:not(.stepviz-slides) .sv-code { max-height: 150px; font-size: 11px; }
+  .stepviz:not(.stepviz-slides) .sv-menu { right: auto; left: 0; }
+  .sv-try-note { grid-template-columns: 1fr; }
+}
+/* Long identifiers in step text (cell and net names) may break anywhere */
+.sv-panel code, .sv-aside-text code, .sv-step-heading code { white-space: normal; overflow-wrap: anywhere; word-break: break-all; }
